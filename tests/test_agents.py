@@ -1,6 +1,6 @@
 import json
 from unittest.mock import MagicMock, patch
-import pytest
+
 from app.agents.diary_agent import check_grammar, polish_text, make_vocab_list
 
 
@@ -45,11 +45,11 @@ def test_polish_text(mock_get_gemini_client):
     mock_get_gemini_client.return_value = mock_client
 
     original_text = "Yesterday, I go to movie with my friend."
-    selected_text = "I went to the movie."
+    grammar_checked_text = "I went to the movie."
 
     result = polish_text(
         original_text,
-        selected_text,
+        grammar_checked_text,
     )
 
     assert result == expected_versions
@@ -62,12 +62,9 @@ def test_make_vocab_list(mock_get_gemini_client):
     mock_response = MagicMock()     # Mock the response object returned by Gemini
 
     expected_vocab_list = [
-        "cinema",
-        "film",
-        "movie",
-        "theater",
-        "screen",
-        "went"
+        {"word": "cinema", "meaning_ja": "映画館"},
+        {"word": "film", "meaning_ja": "映画"},
+        {"word": "go to the movies", "meaning_ja": "映画を見に行く"},
     ]
     
     # json.dumps() is used to convert the dictionary to a JSON string, which is what the Gemini client would return.
@@ -79,8 +76,8 @@ def test_make_vocab_list(mock_get_gemini_client):
     mock_client.models.generate_content.return_value = mock_response
     mock_get_gemini_client.return_value = mock_client
 
-    selected_text = "I went to the movie."
-    result = make_vocab_list(selected_text)
+    selected_polish = "I went to the movie."
+    result = make_vocab_list(selected_polish)
 
     assert result == expected_vocab_list
     mock_client.models.generate_content.assert_called_once()

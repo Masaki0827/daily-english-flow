@@ -1,9 +1,14 @@
-from typing import TypedDict, Optional, List
+from typing_extensions import TypedDict
 
-class DiaryState(TypedDict):
-    original_text: str                      # Original text input by the user
-    grammar_checked_text: Optional[str]     # text checked by Gemini
-    selected_text: Optional[str]            # Text selected by the user for grammar correction
-    polished_result: Optional[List[str]]    # Polished result from Gemini
-    selected_polish: Optional[str]          # Polished result selected by the user
-    vocab_list : Optional[List[str]]        # List of vocabulary words that is useful from Gemini
+
+class VocabularyItem(TypedDict):
+    word: str
+    meaning_ja: str
+
+
+class DiaryState(TypedDict, total=False):
+    original_text: str
+    grammar_checked_result: str
+    polished_result: list[str]
+    selected_polish: str
+    vocab_list_result: list[VocabularyItem]
