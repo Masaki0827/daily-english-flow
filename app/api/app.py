@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 
 from app.api.routes.diary import router as diary_router
 from app.graph.workflow import build_diary_workflow
@@ -17,8 +19,18 @@ async def lifespan(app: FastAPI):
 
     if database_url:
         # Production: persist sessions in Postgres so they survive
-        # cold starts/restarts on the hosting platform.
-        async with AsyncPostgresSaver.from_conn_string(database_url) as checkpointer:
+        # cold starts/restarts on the hosting platform. Use a connection
+        # pool (not a single long-lived connection) so that connections
+        # closed by the DB provider due to inactivity (e.g. Neon) are
+        # automatically discarded and replaced instead of raising
+        # "the connection is closed" on the next request.
+        async with AsyncConnectionPool(
+            conninfo=database_url,
+            max_size=5,
+            kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+            open=False,
+        ) as pool:
+            checkpointer = AsyncPostgresSaver(pool)
             await checkpointer.setup()
             app.state.graph = build_diary_workflow(checkpointer)
             yield
