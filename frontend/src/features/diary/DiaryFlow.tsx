@@ -34,6 +34,7 @@ export function DiaryFlow() {
                             return (
                                 <PolishSelectionScreen
                                     grammarCheckedResult={state.grammar_checked_result}
+                                    grammarExplanation={state.grammar_explanation}
                                     polishedResult={state.polished_result}
                                     onSelect={submitPolishSelection}
                                     isLoading={isLoading}

@@ -12,6 +12,13 @@
   white-space: pre-wrap;
 }
 
+.polish-selection .grammar-explanation {
+  padding: 0 4px;
+  color: var(--text);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
 .polish-selection ul {
   list-style: none;
   margin: 0;

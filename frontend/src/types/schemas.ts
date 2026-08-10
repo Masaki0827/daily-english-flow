@@ -12,6 +12,7 @@ export type DiarySessionCreateRequest = {
 export type DiarySessionCreateResponse = {
     session_id: string
     grammar_checked_result: string
+    grammar_explanation: string
     polished_result: string[]   // list of strings
 }
 

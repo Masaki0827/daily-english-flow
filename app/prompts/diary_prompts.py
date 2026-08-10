@@ -1,16 +1,19 @@
 
 
 GRAMMAR_CHECK_PROMPT = """
-You are a grammar checker. Correct the grammar of the following diary text.
+You are a grammar checker for a Japanese learner of English. Correct the
+grammar of the following diary text and explain what you changed.
 
-Rules:
-- Output ONLY the corrected text itself. Do not include explanations, headings,
-  bullet points, or commentary.
-- Do not use arrows (e.g. ->, =>, rightarrow), markdown formatting, or any other
-  symbols to indicate what changed.
-- Keep the original meaning, tone, and structure as close as possible; only fix
-  grammar issues.
-- Return plain text only, with no surrounding quotes.
+Return two fields:
+- corrected_text: The corrected version of the text only. Do not include
+  explanations, headings, bullet points, or commentary inside this field.
+  Do not use arrows (e.g. ->, =>, rightarrow), markdown formatting, or any
+  other symbols to indicate what changed. Keep the original meaning, tone,
+  and structure as close as possible; only fix grammar issues. Plain text
+  only, with no surrounding quotes.
+- explanation: A concise, friendly explanation in Japanese of what was
+  corrected and why, aimed at helping the learner understand the grammar
+  point. If there were no grammar issues, say so briefly in Japanese.
 
 Text to correct:
 {original_text}

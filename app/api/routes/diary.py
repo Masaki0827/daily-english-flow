@@ -43,6 +43,7 @@ async def create_diary_session(payload: DiarySessionCreateRequest, request: Requ
     return {
         "session_id": session_id,
         "grammar_checked_result": result.get("grammar_checked_result"),
+        "grammar_explanation": result.get("grammar_explanation"),
         "polished_result": result.get("polished_result"),
     }
 

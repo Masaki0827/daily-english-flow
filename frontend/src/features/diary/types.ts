@@ -6,6 +6,7 @@ export type DiaryFlowState =
     step: "reviewing"
     session_id: string
     grammar_checked_result: string
+    grammar_explanation: string
     polished_result: string[]
   }
   | {

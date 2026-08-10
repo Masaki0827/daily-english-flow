@@ -9,7 +9,12 @@ from app.agents.diary_agent import check_grammar, polish_text, make_vocab_list
 def test_check_grammar(mock_get_gemini_client):     # Mock the Gemini client and its response
     mock_client = MagicMock()
     mock_response = MagicMock()                      # Mock the response object returned by Gemini
-    mock_response.text = "I went to the movie."      # add .text attribute to the mock response
+    mock_response.text = json.dumps(
+        {
+            "corrected_text": "I went to the movie.",
+            "explanation": "「go」は過去の出来事なので過去形「went」に直しました。",
+        }
+    )
     mock_client.models.generate_content.return_value = mock_response
     mock_get_gemini_client.return_value = mock_client
 
@@ -18,9 +23,12 @@ def test_check_grammar(mock_get_gemini_client):     # Mock the Gemini client and
     result = check_grammar(input_text)
 
     # Validate (Assertion)
-    # assert is used to check if the result matches the expected output. 
+    # assert is used to check if the result matches the expected output.
     # if not, the test will fail and raise an AssertionError.
-    assert result == "I went to the movie."     
+    assert result == (
+        "I went to the movie.",
+        "「go」は過去の出来事なので過去形「went」に直しました。",
+    )
     mock_client.models.generate_content.assert_called_once()
 
 # 2. Test for polish_text function

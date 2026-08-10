@@ -17,6 +17,7 @@ export function useDiaryFlow() {
         step: "reviewing",
         session_id: result.session_id,
         grammar_checked_result: result.grammar_checked_result,
+        grammar_explanation: result.grammar_explanation,
         polished_result: result.polished_result,
       });
     } catch (e) {
