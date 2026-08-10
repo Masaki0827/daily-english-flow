@@ -1,8 +1,19 @@
 
 
 GRAMMAR_CHECK_PROMPT = """
-You are a grammar checker. Please check the grammar of the following text and 
-provide a corrected version in terms of grammar: {original_text}
+You are a grammar checker. Correct the grammar of the following diary text.
+
+Rules:
+- Output ONLY the corrected text itself. Do not include explanations, headings,
+  bullet points, or commentary.
+- Do not use arrows (e.g. ->, =>, rightarrow), markdown formatting, or any other
+  symbols to indicate what changed.
+- Keep the original meaning, tone, and structure as close as possible; only fix
+  grammar issues.
+- Return plain text only, with no surrounding quotes.
+
+Text to correct:
+{original_text}
 """
 
 POLISH_PROMPT = """
