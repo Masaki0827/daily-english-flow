@@ -1,0 +1,71 @@
+.step-indicator {
+  display: flex;
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.step:not(:last-child) {
+  flex: 1;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  margin: 0 12px;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.step-label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.step-current .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.step-current .step-label {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.step-done .step-number {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.step-upcoming .step-label {
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .step-label {
+    display: none;
+  }
+}

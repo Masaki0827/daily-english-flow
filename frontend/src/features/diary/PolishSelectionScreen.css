@@ -1,0 +1,51 @@
+.polish-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.polish-selection .grammar-checked {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.polish-selection ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.polish-selection li button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.polish-selection li button:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.polish-selection li button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.polish-selection [role="alert"] {
+  color: #dc2626;
+  margin: 0;
+}
