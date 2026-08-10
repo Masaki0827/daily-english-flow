@@ -15,8 +15,9 @@ def check_grammar_node(state: DiaryState) -> dict:
     if not original_text:
         raise ValueError("original_text must not be empty.")
 
-    grammar_checked_result = check_grammar(original_text)
+    grammar_checked_result, grammar_explanation = check_grammar(original_text)
 
     return {
         "grammar_checked_result": grammar_checked_result,
+        "grammar_explanation": grammar_explanation,
     }

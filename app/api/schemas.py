@@ -10,6 +10,7 @@ class DiarySessionCreateRequest(BaseModel):
 class DiarySessionCreateResponse(BaseModel):
     session_id: str
     grammar_checked_result: str
+    grammar_explanation: str
     polished_result: list[str]
 
 

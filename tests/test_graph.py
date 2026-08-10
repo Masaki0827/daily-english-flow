@@ -9,6 +9,7 @@ from app.graph.workflow import build_diary_workflow
 def test_diary_workflow_interrupt_and_resume():
     original_text = "I go to the movie yesterday."
     grammar_checked_result = "I went to the movie yesterday."
+    grammar_explanation = "「go」は過去の出来事なので過去形「went」に直しました。"
     polished_versions = [
         "I went to see a movie yesterday.",
         "Yesterday, I visited the cinema.",
@@ -23,7 +24,7 @@ def test_diary_workflow_interrupt_and_resume():
     with (
         patch(
             "app.nodes.grammar_node.check_grammar",
-            return_value=grammar_checked_result,
+            return_value=(grammar_checked_result, grammar_explanation),
         ) as mock_check_grammar,
         patch(
             "app.nodes.polish_node.polish_text",
@@ -48,6 +49,7 @@ def test_diary_workflow_interrupt_and_resume():
 
         assert "__interrupt__" in paused_result
         assert paused_result["grammar_checked_result"] == grammar_checked_result
+        assert paused_result["grammar_explanation"] == grammar_explanation
         assert paused_result["polished_result"] == polished_versions
 
         interrupt_value = paused_result["__interrupt__"][0].value

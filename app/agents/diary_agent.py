@@ -16,6 +16,13 @@ class GeminiServiceError(Exception):
 
 
 # Define the expected JSON response structure using Pydantic
+class GrammarCheckResponse(BaseModel):
+    corrected_text: str = Field(description="The grammar-corrected version of the text")
+    explanation: str = Field(
+        description="A concise Japanese explanation of what was corrected and why"
+    )
+
+
 class PolishResponse(BaseModel):
     polished_versions: List[str] = Field(
         description="List of 3 polished text versions"
@@ -33,9 +40,10 @@ class VocabResponse(BaseModel):
         description="Useful vocabulary with Japanese meanings",
     )
     
-def check_grammar(original_text: str) -> str:
+def check_grammar(original_text: str) -> tuple[str, str]:
     """
     Check the grammar of the supplied text using Gemini.
+    Returns a (corrected_text, explanation) tuple.
     """
     client = get_gemini_client()
 
@@ -43,16 +51,22 @@ def check_grammar(original_text: str) -> str:
         response = client.models.generate_content(
             model="gemini-3.1-flash-lite",
             contents=GRAMMAR_CHECK_PROMPT.format(original_text=original_text),
+            config={
+                "response_mime_type": "application/json",
+                "response_schema": GrammarCheckResponse,
+            },
         )
     except genai_errors.APIError as e:
         logger.error(f"Gemini API error during grammar check: {e}")
         raise GeminiServiceError("Failed to check grammar due to an upstream API error.") from e
 
-    if response.text is None:
-        logger.error("Gemini returned no text for the grammar check.")
-        raise GeminiServiceError("Gemini returned no text for the grammar check.")
+    try:
+        result = GrammarCheckResponse.model_validate_json(response.text)
+    except ValidationError as e:
+        logger.error(f"Failed to parse Gemini grammar check response: {e}")
+        raise GeminiServiceError("Received an unexpected response format while checking grammar.") from e
 
-    return response.text
+    return result.corrected_text, result.explanation
 
 def polish_text(original_text: str, grammar_checked_text: str) -> List[str]:
     """Generate 3 polished versions of the grammar-checked diary using Gemini.

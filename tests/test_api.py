@@ -10,6 +10,7 @@ from app.api.app import app
 
 def test_create_session_then_select_polish_returns_vocab_list():
     grammar_checked_result = "I went to the movie yesterday."
+    grammar_explanation = "「go」は過去形の「went」に直しました。"
     polished_versions = [
         "I went to see a movie yesterday.",
         "Yesterday, I visited the cinema.",
@@ -24,7 +25,7 @@ def test_create_session_then_select_polish_returns_vocab_list():
     with (
         patch(
             "app.nodes.grammar_node.check_grammar",
-            return_value=grammar_checked_result,
+            return_value=(grammar_checked_result, grammar_explanation),
         ),
         patch(
             "app.nodes.polish_node.polish_text",
@@ -44,6 +45,7 @@ def test_create_session_then_select_polish_returns_vocab_list():
 
         create_body = create_response.json()
         assert create_body["grammar_checked_result"] == grammar_checked_result
+        assert create_body["grammar_explanation"] == grammar_explanation
         assert create_body["polished_result"] == polished_versions
 
         session_id = create_body["session_id"]
@@ -71,6 +73,7 @@ def test_select_polish_with_unknown_session_id_returns_404():
 
 def test_select_polish_called_twice_returns_409_on_second_call():
     grammar_checked_result = "I went to the movie yesterday."
+    grammar_explanation = "「go」は過去形の「went」に直しました。"
     polished_versions = [
         "I went to see a movie yesterday.",
         "Yesterday, I visited the cinema.",
@@ -84,7 +87,7 @@ def test_select_polish_called_twice_returns_409_on_second_call():
     with (
         patch(
             "app.nodes.grammar_node.check_grammar",
-            return_value=grammar_checked_result,
+            return_value=(grammar_checked_result, grammar_explanation),
         ),
         patch(
             "app.nodes.polish_node.polish_text",
@@ -118,6 +121,7 @@ def test_select_polish_called_twice_returns_409_on_second_call():
 
 def test_select_polish_with_value_not_in_polished_result_returns_400():
     grammar_checked_result = "I went to the movie yesterday."
+    grammar_explanation = "「go」は過去形の「went」に直しました。"
     polished_versions = [
         "I went to see a movie yesterday.",
         "Yesterday, I visited the cinema.",
@@ -127,7 +131,7 @@ def test_select_polish_with_value_not_in_polished_result_returns_400():
     with (
         patch(
             "app.nodes.grammar_node.check_grammar",
-            return_value=grammar_checked_result,
+            return_value=(grammar_checked_result, grammar_explanation),
         ),
         patch(
             "app.nodes.polish_node.polish_text",
