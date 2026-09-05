@@ -8,6 +8,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from app.api.routes.diary import router as diary_router
+from app.api.routes.health import router as health_router
 from app.graph.workflow import build_diary_workflow
 
 @asynccontextmanager
@@ -62,6 +63,8 @@ def create_app() -> FastAPI:
         prefix="/api/v1/diary-sessions",
         tags=["diary"],
     )
+
+    app.include_router(health_router, tags=["health"])
 
     return app
 

@@ -3,11 +3,12 @@ import { InputForm } from "./InputForm";
 import { PolishSelectionScreen } from "./PolishSelectionScreen";
 import { ResultScreen } from "./ResultScreen";
 import { StepIndicator } from "./StepIndicator";
+import type { DiaryFlowState } from "./types";
 import "./DiaryFlow.css";
 
 const STEP_LABELS = ["Write", "Choose a phrasing", "Review"];
 
-function stepNumberFor(step: "input" | "reviewing" | "final_result") {
+function stepNumberFor(step: DiaryFlowState["step"]) {
     switch (step) {
         case "input":
             return 1;

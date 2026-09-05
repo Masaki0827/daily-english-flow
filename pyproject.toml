@@ -21,3 +21,10 @@ dependencies = [
 [tool.ruff]
 target-version = "py311"
 line-length = 88
+
+[tool.pytest.ini_options]
+# Put the repository root on sys.path so `pytest` finds the `app` package.
+# Without this only `python -m pytest` works, since that form adds the current
+# directory automatically while the `pytest` script does not.
+pythonpath = ["."]
+testpaths = ["tests"]

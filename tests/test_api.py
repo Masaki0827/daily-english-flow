@@ -7,6 +7,13 @@ from fastapi.testclient import TestClient
 from app.agents.diary_agent import GeminiServiceError
 from app.api.app import app
 
+def test_health_returns_ok():
+    with TestClient(app) as client:
+        response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
 
 def test_create_session_then_select_polish_returns_vocab_list():
     grammar_checked_result = "I went to the movie yesterday."

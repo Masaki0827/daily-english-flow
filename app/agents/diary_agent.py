@@ -1,5 +1,6 @@
 from typing import List
 import logging
+import time
 
 from google.genai import errors as genai_errors
 from pydantic import BaseModel, Field, ValidationError
@@ -40,6 +41,32 @@ class VocabResponse(BaseModel):
         description="Useful vocabulary with Japanese meanings",
     )
     
+def warm_up() -> None:
+    """Build the Gemini client and open its HTTPS connection before any user
+    request arrives.
+
+    Measured locally, the first request paid ~5s to construct the cached client
+    plus ~5s for the TLS handshake, making it 16.5s against 3.0s once warm.
+    Doing that work at startup moves the cost off the first user.
+
+    Any failure is logged and swallowed: a cold client is slow, not broken, and
+    must never keep the server from starting. Even a rejected request leaves the
+    connection established, so the warm-up still pays off.
+    """
+    started = time.perf_counter()
+    try:
+        client = get_gemini_client()
+        client.models.generate_content(
+            model="gemini-3.1-flash-lite",
+            contents="ping",
+            config={"max_output_tokens": 1},
+        )
+    except Exception as e:
+        logger.warning(f"Gemini warm-up did not complete cleanly: {e}")
+
+    logger.info("[timing] gemini.warm_up %.2fs", time.perf_counter() - started)
+
+
 def check_grammar(original_text: str) -> tuple[str, str]:
     """
     Check the grammar of the supplied text using Gemini.
@@ -47,6 +74,7 @@ def check_grammar(original_text: str) -> tuple[str, str]:
     """
     client = get_gemini_client()
 
+    started = time.perf_counter()
     try:
         response = client.models.generate_content(
             model="gemini-3.1-flash-lite",
@@ -59,6 +87,12 @@ def check_grammar(original_text: str) -> tuple[str, str]:
     except genai_errors.APIError as e:
         logger.error(f"Gemini API error during grammar check: {e}")
         raise GeminiServiceError("Failed to check grammar due to an upstream API error.") from e
+
+    logger.info(
+        "[timing] gemini.check_grammar %.2fs (input=%d chars)",
+        time.perf_counter() - started,
+        len(original_text),
+    )
 
     try:
         result = GrammarCheckResponse.model_validate_json(response.text)
@@ -75,6 +109,7 @@ def polish_text(original_text: str, grammar_checked_text: str) -> List[str]:
     client = get_gemini_client()
 
     # 1. Use structured output
+    started = time.perf_counter()
     try:
         response = client.models.generate_content(
             model="gemini-3.1-flash-lite",
@@ -90,6 +125,12 @@ def polish_text(original_text: str, grammar_checked_text: str) -> List[str]:
     except genai_errors.APIError as e:
         logger.error(f"Gemini API error during polishing: {e}")
         raise GeminiServiceError("Failed to generate polished text due to an upstream API error.") from e
+
+    logger.info(
+        "[timing] gemini.polish_text %.2fs (input=%d chars)",
+        time.perf_counter() - started,
+        len(grammar_checked_text),
+    )
 
     # 2. Parse and validate the response using the Pydantic model
     try:
@@ -107,6 +148,7 @@ def make_vocab_list(selected_polish: str) -> list[VocabularyItem]:
     client = get_gemini_client()
 
     # 1. Use structured output
+    started = time.perf_counter()
     try:
         response = client.models.generate_content(
             model="gemini-3.1-flash-lite",
@@ -119,6 +161,12 @@ def make_vocab_list(selected_polish: str) -> list[VocabularyItem]:
     except genai_errors.APIError as e:
         logger.error(f"Gemini API error during vocab generation: {e}")
         raise GeminiServiceError("Failed to generate vocabulary list due to an upstream API error.") from e
+
+    logger.info(
+        "[timing] gemini.make_vocab_list %.2fs (input=%d chars)",
+        time.perf_counter() - started,
+        len(selected_polish),
+    )
 
     # 2. Parse and validate the response using the Pydantic model
     try:
